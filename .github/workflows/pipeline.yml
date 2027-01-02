@@ -13,3 +13,22 @@ jobs:
         with:
           node-version: 24
       - run: node --test # runs the tests
+
+  deploy:
+    needs: test # only if the test passes
+    if: github.ref == 'refs/heads/main' # only from main
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write # permission to write to Pages
+      id-token: write # identity for the deploy
+    environment:
+      name: github-pages # approval applies here
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: mkdir _site && cp index.html app.js _site/ # website files
+      - uses: actions/upload-pages-artifact@v5 # makes the artifact
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v5 # makes it live
+        id: publish
